@@ -11,4 +11,5 @@ public class LbAbstractSearchItem {
   public LbContributor contributor;
   public LbFilmSummary film;
   public LbListSummary list;
+  public LbMember member;
 }

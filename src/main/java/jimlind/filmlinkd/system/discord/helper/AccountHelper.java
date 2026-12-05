@@ -1,10 +1,12 @@
 package jimlind.filmlinkd.system.discord.helper;
 
+import java.util.Objects;
 import javax.inject.Inject;
 import javax.inject.Singleton;
-import jimlind.filmlinkd.system.letterboxd.api.MemberApi;
+import jimlind.filmlinkd.system.letterboxd.api.SearchApi;
+import jimlind.filmlinkd.system.letterboxd.model.LbAbstractSearchItem;
 import jimlind.filmlinkd.system.letterboxd.model.LbMember;
-import jimlind.filmlinkd.system.letterboxd.web.MemberWeb;
+import jimlind.filmlinkd.system.letterboxd.model.LbSearchResponse;
 import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
 import net.dv8tion.jda.api.interactions.commands.OptionMapping;
 import org.jetbrains.annotations.Nullable;
@@ -12,19 +14,16 @@ import org.jetbrains.annotations.Nullable;
 /** Interfaces with the web to handle account requests. */
 @Singleton
 public class AccountHelper {
-  private final MemberApi memberApi;
-  private final MemberWeb memberWeb;
+  private final SearchApi searchApi;
 
   /**
    * Constructor for this class.
    *
-   * @param memberApi Letterboxd API Service to access member data
-   * @param memberWeb Letterboxd Web Wrapper to access member data
+   * @param searchApi Letterboxd API Service to access search endpoint
    */
   @Inject
-  AccountHelper(MemberApi memberApi, MemberWeb memberWeb) {
-    this.memberApi = memberApi;
-    this.memberWeb = memberWeb;
+  AccountHelper(SearchApi searchApi) {
+    this.searchApi = searchApi;
   }
 
   /**
@@ -40,8 +39,39 @@ public class AccountHelper {
   public LbMember getMember(SlashCommandInteractionEvent event) {
     OptionMapping accountMap = event.getInteraction().getOption("account");
     String userName = accountMap != null ? accountMap.getAsString() : "";
-    String userLid = this.memberWeb.getMemberLidFromUsername(userName);
 
-    return this.memberApi.fetch(userLid);
+    return getMemberFromAPI(userName.toLowerCase());
+  }
+
+  /**
+   * Paginate over API results searching for the right username. There is no guarantee that you find
+   * the member in the first page or at all. Return null if nothing is available.
+   *
+   * @param userName The letterboxd username
+   * @return LbMember The letterboxd member object (or null)
+   */
+  @Nullable
+  private LbMember getMemberFromAPI(String userName) {
+    String cursor = null;
+    while (true) {
+      LbSearchResponse response = this.searchApi.searchForMembers(userName, cursor, 10);
+      if (response == null) {
+        return null;
+      }
+
+      cursor = response.getNext();
+      for (LbAbstractSearchItem item : response.getItems()) {
+        if (item.member == null) {
+          continue;
+        }
+        if (Objects.equals(item.member.username.toLowerCase(), userName)) {
+          return item.member;
+        }
+      }
+
+      if (cursor == null) {
+        return null;
+      }
+    }
   }
 }
