@@ -14,6 +14,8 @@ import org.jetbrains.annotations.Nullable;
 /** Interfaces with the web to handle account requests. */
 @Singleton
 public class AccountHelper {
+  private static final int MAX_SEARCH_PAGES = 20;
+  private static final int PER_PAGE = 10;
   private final SearchApi searchApi;
 
   /**
@@ -45,7 +47,8 @@ public class AccountHelper {
 
   /**
    * Paginate over API results searching for the right username. There is no guarantee that you find
-   * the member in the first page or at all. Return null if nothing is available.
+   * the member in the first page or at all. Return null if nothing is available in the first 20
+   * pages.
    *
    * @param userName The letterboxd username
    * @return LbMember The letterboxd member object (or null)
@@ -53,8 +56,8 @@ public class AccountHelper {
   @Nullable
   private LbMember getMemberFromAPI(String userName) {
     String cursor = null;
-    while (true) {
-      LbSearchResponse response = this.searchApi.searchForMembers(userName, cursor, 10);
+    for (int pageNumber = 0; pageNumber < MAX_SEARCH_PAGES; pageNumber++) {
+      LbSearchResponse response = this.searchApi.searchForMembers(userName, cursor, PER_PAGE);
       if (response == null) {
         return null;
       }
@@ -73,5 +76,7 @@ public class AccountHelper {
         return null;
       }
     }
+
+    return null;
   }
 }
