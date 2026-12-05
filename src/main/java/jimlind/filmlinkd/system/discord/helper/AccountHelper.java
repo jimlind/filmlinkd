@@ -1,6 +1,6 @@
 package jimlind.filmlinkd.system.discord.helper;
 
-import java.util.Objects;
+import java.util.Locale;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import jimlind.filmlinkd.system.letterboxd.api.SearchApi;
@@ -42,7 +42,7 @@ public class AccountHelper {
     OptionMapping accountMap = event.getInteraction().getOption("account");
     String userName = accountMap != null ? accountMap.getAsString() : "";
 
-    return getMemberFromAPI(userName.toLowerCase());
+    return getMemberFromAPI(userName.toLowerCase(Locale.ROOT));
   }
 
   /**
@@ -64,11 +64,12 @@ public class AccountHelper {
 
       cursor = response.getNext();
       for (LbAbstractSearchItem item : response.getItems()) {
-        if (item.member == null) {
+        LbMember member = item.getMember();
+        if (member == null || member.username == null) {
           continue;
         }
-        if (Objects.equals(item.member.username.toLowerCase(), userName)) {
-          return item.member;
+        if (userName.equals(member.username.toLowerCase(Locale.ROOT))) {
+          return member;
         }
       }
 
