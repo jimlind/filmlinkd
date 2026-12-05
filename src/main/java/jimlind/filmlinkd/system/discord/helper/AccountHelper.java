@@ -42,7 +42,7 @@ public class AccountHelper {
     OptionMapping accountMap = event.getInteraction().getOption("account");
     String userName = accountMap != null ? accountMap.getAsString() : "";
 
-    return getMemberFromAPI(userName.toLowerCase(Locale.ROOT));
+    return getMemberFromApi(userName.toLowerCase(Locale.ROOT));
   }
 
   /**
@@ -54,7 +54,7 @@ public class AccountHelper {
    * @return LbMember The letterboxd member object (or null)
    */
   @Nullable
-  private LbMember getMemberFromAPI(String userName) {
+  private LbMember getMemberFromApi(String userName) {
     String cursor = null;
     for (int pageNumber = 0; pageNumber < MAX_SEARCH_PAGES; pageNumber++) {
       LbSearchResponse response = this.searchApi.searchForMembers(userName, cursor, PER_PAGE);
