@@ -64,11 +64,12 @@ public class AccountHelper {
 
       cursor = response.getNext();
       for (LbAbstractSearchItem item : response.getItems()) {
-        LbMember member = item.getMember();
-        if (member == null || member.username == null) {
+        LbMember member = getMemberFromItem(item);
+        String username = getUsername(member);
+        if (username == null) {
           continue;
         }
-        if (userName.equals(member.username.toLowerCase(Locale.ROOT))) {
+        if (userName.equals(username.toLowerCase(Locale.ROOT))) {
           return member;
         }
       }
@@ -79,5 +80,27 @@ public class AccountHelper {
     }
 
     return null;
+  }
+
+  /**
+   * Get the member out of a search result item.
+   *
+   * @param item The Letterboxd search result item
+   * @return LbMember The letterboxd member object (or null)
+   */
+  @Nullable
+  private LbMember getMemberFromItem(LbAbstractSearchItem item) {
+    return item.getMember();
+  }
+
+  /**
+   * Get the username out of a member.
+   *
+   * @param member The letterboxd member object (or null)
+   * @return The username (or null)
+   */
+  @Nullable
+  private String getUsername(@Nullable LbMember member) {
+    return member != null ? member.username : null;
   }
 }
